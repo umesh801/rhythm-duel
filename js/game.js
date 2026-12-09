@@ -190,12 +190,49 @@
     return bestNote ? { note: bestNote, deltaSec: bestDelta } : null;
   }
 
-  function handleNoteJudgment(_player, _lane, _deltaSec) {
-    // Judgment evaluation and visual bursts attach in Milestone 16.
+  function triggerHitBurst(player, lane, judgment) {
+    if (judgment === 'miss') return;
+    const receptor = getReceptorEl(player, lane);
+    if (!receptor) return;
+
+    const cls = judgment === 'perfect' ? 'is-hit-perfect' : 'is-hit-good';
+    receptor.classList.remove('is-hit-perfect', 'is-hit-good');
+    void receptor.offsetWidth;
+    receptor.classList.add(cls);
+    window.setTimeout(() => {
+      receptor.classList.remove(cls);
+    }, 260);
   }
 
-  function handleNoteMissed(_player, _lane) {
-    // Miss penalty and feedback attach in Milestone 16.
+  function showJudgmentPopup(player, judgment) {
+    const layer = document.getElementById(player === 1 ? 'p1-judgment' : 'p2-judgment');
+    if (!layer) return;
+
+    const labels = {
+      perfect: 'PERFECT!',
+      good: 'GOOD',
+      miss: 'MISS'
+    };
+
+    layer.innerHTML = '';
+    const popup = document.createElement('div');
+    popup.className = `judgment-popup judgment-popup--${judgment}`;
+    popup.textContent = labels[judgment] || 'MISS';
+    layer.appendChild(popup);
+  }
+
+  function handleNoteJudgment(player, lane, deltaSec) {
+    const cfg = DIFFICULTY_CONFIG[gameState.difficulty] || DIFFICULTY_CONFIG.medium;
+    const judgment = RD.scoring && typeof RD.scoring.evaluateTiming === 'function'
+      ? RD.scoring.evaluateTiming(deltaSec, cfg)
+      : 'good';
+
+    triggerHitBurst(player, lane, judgment);
+    showJudgmentPopup(player, judgment);
+  }
+
+  function handleNoteMissed(player, _lane) {
+    showJudgmentPopup(player, 'miss');
   }
 
   function onLanePress(player, lane) {
