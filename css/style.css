@@ -1143,3 +1143,121 @@ h4 {
   border-top: 1px solid var(--border-subtle);
 }
 
+/* ==========================================================================
+   Results Screen
+   ========================================================================== */
+
+.results-stack {
+  display: grid;
+  gap: 28px;
+}
+
+.results-banner {
+  padding: 28px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  border-color: rgba(0, 212, 255, 0.35);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), var(--glow-blue);
+}
+
+.results-headline {
+  font-size: clamp(1.8rem, 3.6vw, 2.75rem);
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-blue), var(--neon-pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.results-subline {
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 20px;
+}
+
+.result-card {
+  padding: 24px;
+  display: grid;
+  gap: 18px;
+}
+
+.result-card.is-winner {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 32px rgba(0, 245, 212, 0.22);
+}
+
+.result-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.result-player-name {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.rank-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--bg-void);
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
+  box-shadow: 0 0 18px rgba(0, 245, 212, 0.45);
+}
+
+.result-score-big {
+  font-family: var(--font-mono);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.result-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.result-stat-item {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(5, 6, 11, 0.65);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  gap: 3px;
+}
+
+.result-stat-label {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.result-stat-val {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+

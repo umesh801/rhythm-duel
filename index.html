@@ -492,9 +492,21 @@
 
     <!-- View 4: Post-Match Results -->
     <section id="results-view" class="app-view" aria-labelledby="results-title" hidden>
-      <div class="container">
-        <h2 id="results-title">Match Results</h2>
-        <div id="results-container"></div>
+      <div class="container results-stack">
+        <div class="results-banner glass-panel" id="results-banner">
+          <span class="badge badge--purple" id="results-mode-badge">SOLO PRACTICE &bull; MEDIUM</span>
+          <h2 id="results-title" class="results-headline">Match Complete!</h2>
+          <p class="results-subline" id="results-subline">Final performance breakdown</p>
+        </div>
+
+        <div id="results-container" class="results-grid"></div>
+
+        <div class="results-actions">
+          <button type="button" class="btn btn-primary" id="play-again-btn">Play Again</button>
+          <button type="button" class="btn btn-secondary" data-nav="setup">Change Setup</button>
+          <button type="button" class="btn btn-secondary" data-nav="leaderboard">Leaderboard</button>
+          <button type="button" class="btn btn-ghost" data-nav="landing">Home</button>
+        </div>
       </div>
     </section>
 

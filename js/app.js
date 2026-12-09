@@ -16,6 +16,7 @@
   const state = {
     currentView: 'landing',
     isMenuOpen: false,
+    lastSummary: null,
     setup: {
       mode: 'solo',
       player1Name: 'Player 1',
@@ -308,10 +309,164 @@
     syncAudioUi();
   }
 
+  function determineDuelWinner(summary) {
+    const p1 = summary.p1Stats;
+    const p2 = summary.p2Stats;
+    if (!p1 || !p2) return { winner: 1, headline: `${summary.player1Name} Wins!`, subline: 'Match complete.' };
+
+    if (p1.score > p2.score) {
+      return {
+        winner: 1,
+        headline: `${summary.player1Name} Wins the Duel!`,
+        subline: `Victory by ${(p1.score - p2.score).toLocaleString()} points`
+      };
+    }
+    if (p2.score > p1.score) {
+      return {
+        winner: 2,
+        headline: `${summary.player2Name} Wins the Duel!`,
+        subline: `Victory by ${(p2.score - p1.score).toLocaleString()} points`
+      };
+    }
+    if (p1.accuracy !== p2.accuracy) {
+      const winner = p1.accuracy > p2.accuracy ? 1 : 2;
+      const name = winner === 1 ? summary.player1Name : summary.player2Name;
+      return {
+        winner,
+        headline: `${name} Wins on Accuracy Tiebreak!`,
+        subline: `Both players scored ${p1.score.toLocaleString()} pts`
+      };
+    }
+    if (p1.maxCombo !== p2.maxCombo) {
+      const winner = p1.maxCombo > p2.maxCombo ? 1 : 2;
+      const name = winner === 1 ? summary.player1Name : summary.player2Name;
+      return {
+        winner,
+        headline: `${name} Wins on Max Combo!`,
+        subline: `Tied score and accuracy — ${Math.max(p1.maxCombo, p2.maxCombo)}x max streak`
+      };
+    }
+    return {
+      winner: 0,
+      headline: 'Deadlock Draw!',
+      subline: 'Both duelists finished with identical stats.'
+    };
+  }
+
+  function createResultCard(name, stats, isWinner, playerLabel) {
+    const card = document.createElement('article');
+    card.className = `card result-card${isWinner ? ' is-winner' : ''}`;
+
+    const header = document.createElement('div');
+    header.className = 'result-card-header';
+
+    const titleWrap = document.createElement('div');
+    const tag = document.createElement('span');
+    tag.className = `badge ${playerLabel === 'P2' ? 'badge--pink' : ''}`;
+    tag.textContent = isWinner ? `${playerLabel} • WINNER` : playerLabel;
+
+    const nameEl = document.createElement('h3');
+    nameEl.className = 'result-player-name';
+    nameEl.textContent = name;
+    titleWrap.append(tag, nameEl);
+
+    const rankEl = document.createElement('div');
+    rankEl.className = 'rank-badge';
+    rankEl.textContent = stats.rank || 'A';
+    header.append(titleWrap, rankEl);
+
+    const scoreEl = document.createElement('div');
+    scoreEl.className = 'result-score-big';
+    scoreEl.textContent = `${stats.score.toLocaleString()} pts`;
+
+    const statsGrid = document.createElement('div');
+    statsGrid.className = 'result-stats-grid';
+
+    const items = [
+      { label: 'Accuracy', value: `${stats.accuracy.toFixed(1)}%` },
+      { label: 'Max Combo', value: `${stats.maxCombo}x` },
+      { label: 'Perfect Hits', value: String(stats.perfect) },
+      { label: 'Good / Miss', value: `${stats.good} / ${stats.miss}` }
+    ];
+
+    items.forEach((item) => {
+      const cell = document.createElement('div');
+      cell.className = 'result-stat-item';
+      const lbl = document.createElement('span');
+      lbl.className = 'result-stat-label';
+      lbl.textContent = item.label;
+      const val = document.createElement('span');
+      val.className = 'result-stat-val';
+      val.textContent = item.value;
+      cell.append(lbl, val);
+      statsGrid.appendChild(cell);
+    });
+
+    card.append(header, scoreEl, statsGrid);
+    return card;
+  }
+
+  function showResults(summary) {
+    state.lastSummary = summary;
+
+    if (RD.leaderboard && typeof RD.leaderboard.recordMatch === 'function') {
+      RD.leaderboard.recordMatch(summary);
+    }
+
+    const modeBadge = document.getElementById('results-mode-badge');
+    const headlineEl = document.getElementById('results-title');
+    const sublineEl = document.getElementById('results-subline');
+    const container = document.getElementById('results-container');
+
+    const modeLabel = summary.mode === 'duel' ? 'TWO-PLAYER DUEL' : 'SOLO PRACTICE';
+    if (modeBadge) {
+      modeBadge.textContent = `${modeLabel} • ${String(summary.difficulty).toUpperCase()} • ${summary.duration}s`;
+    }
+
+    let winnerNum = 1;
+    if (summary.mode === 'duel') {
+      const outcome = determineDuelWinner(summary);
+      winnerNum = outcome.winner;
+      if (headlineEl) headlineEl.textContent = outcome.headline;
+      if (sublineEl) sublineEl.textContent = outcome.subline;
+    } else if (summary.p1Stats) {
+      if (headlineEl) headlineEl.textContent = `${summary.player1Name} — Rank ${summary.p1Stats.rank}`;
+      if (sublineEl) {
+        sublineEl.textContent = `Scored ${summary.p1Stats.score.toLocaleString()} pts with ${summary.p1Stats.accuracy.toFixed(1)}% accuracy`;
+      }
+    }
+
+    if (container) {
+      container.innerHTML = '';
+      if (summary.p1Stats) {
+        container.appendChild(
+          createResultCard(summary.player1Name, summary.p1Stats, winnerNum === 1, 'P1')
+        );
+      }
+      if (summary.mode === 'duel' && summary.p2Stats) {
+        container.appendChild(
+          createResultCard(summary.player2Name, summary.p2Stats, winnerNum === 2, 'P2')
+        );
+      }
+    }
+
+    if (RD.audio && typeof RD.audio.playResultsFanfare === 'function') {
+      RD.audio.playResultsFanfare();
+    }
+
+    navigateTo('results');
+  }
+
   function init() {
     bindNavigationEvents();
     bindSetupEvents();
     bindAudioControls();
+
+    const playAgainBtn = document.getElementById('play-again-btn');
+    if (playAgainBtn) {
+      playAgainBtn.addEventListener('click', startConfiguredMatch);
+    }
+
     selectMode(state.setup.mode);
     selectDifficulty(state.setup.difficulty);
     selectDuration(state.setup.duration);
@@ -327,6 +482,7 @@
     selectDifficulty,
     selectDuration,
     startConfiguredMatch,
+    showResults,
     getSetupConfig: () => ({ ...state.setup }),
     getState: () => ({ ...state })
   };
