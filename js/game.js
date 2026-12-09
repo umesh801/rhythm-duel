@@ -284,6 +284,10 @@
       syncPlayerHud(player);
     }
 
+    if (RD.audio && typeof RD.audio.playHit === 'function') {
+      RD.audio.playHit(judgment);
+    }
+
     triggerHitBurst(player, lane, judgment);
     showJudgmentPopup(player, judgment, combo);
   }
@@ -292,6 +296,9 @@
     if (RD.scoring && typeof RD.scoring.recordJudgment === 'function') {
       RD.scoring.recordJudgment(player, 'miss');
       syncPlayerHud(player);
+    }
+    if (RD.audio && typeof RD.audio.playHit === 'function') {
+      RD.audio.playHit('miss');
     }
     showJudgmentPopup(player, 'miss', 0);
   }

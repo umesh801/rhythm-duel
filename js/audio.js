@@ -5,6 +5,8 @@
 (function (RD) {
   'use strict';
 
+  const AUDIO_STORAGE_KEY = 'rhythm_duel_audio_v1';
+
   const BASS_PROGRESSION = [
     110.0, 110.0, 110.0, 130.81, // A2
     87.31, 87.31, 87.31, 98.0,   // F2
@@ -246,11 +248,119 @@
     }
   }
 
+  function playTone(freq, endFreq, duration, type, volumeLevel, delaySec) {
+    const ctx = ensureContext();
+    if (!ctx || audioState.muted) return;
+
+    const start = ctx.currentTime + (delaySec || 0);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, start);
+    if (endFreq && endFreq !== freq) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration);
+    }
+
+    gain.gain.setValueAtTime(volumeLevel, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+
+    osc.connect(gain);
+    gain.connect(audioState.sfxGain);
+    osc.start(start);
+    osc.stop(start + duration + 0.015);
+  }
+
+  function playHit(judgment) {
+    if (judgment === 'perfect') {
+      playTone(880, 1174.66, 0.11, 'triangle', 0.24, 0);
+      playTone(1318.5, 1318.5, 0.13, 'sine', 0.18, 0.015);
+    } else if (judgment === 'good') {
+      playTone(587.33, 659.25, 0.09, 'sine', 0.2, 0);
+    } else {
+      playTone(165, 92, 0.16, 'sawtooth', 0.18, 0);
+    }
+  }
+
+  function playCountdownTick(isGo) {
+    if (isGo) {
+      playTone(783.99, 1046.5, 0.22, 'triangle', 0.28, 0);
+    } else {
+      playTone(523.25, 523.25, 0.1, 'sine', 0.2, 0);
+    }
+  }
+
+  function playResultsFanfare() {
+    playTone(523.25, 523.25, 0.14, 'triangle', 0.2, 0);
+    playTone(659.25, 659.25, 0.14, 'triangle', 0.2, 0.11);
+    playTone(783.99, 1046.5, 0.28, 'triangle', 0.24, 0.22);
+  }
+
+  function savePreferences() {
+    try {
+      window.localStorage.setItem(AUDIO_STORAGE_KEY, JSON.stringify({
+        muted: audioState.muted,
+        volume: audioState.volume
+      }));
+    } catch (_err) {
+      // Ignore storage quota or private mode restrictions.
+    }
+  }
+
+  function loadPreferences() {
+    try {
+      const raw = window.localStorage.getItem(AUDIO_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.muted === 'boolean') audioState.muted = parsed.muted;
+      if (typeof parsed.volume === 'number') {
+        audioState.volume = Math.min(1, Math.max(0, parsed.volume));
+      }
+    } catch (_err) {
+      // Ignore malformed stored settings.
+    }
+  }
+
+  function setVolume(percentOrRatio) {
+    const num = Number(percentOrRatio);
+    const ratio = num > 1 ? num / 100 : num;
+    audioState.volume = Math.min(1, Math.max(0, Number.isFinite(ratio) ? ratio : 0.7));
+    if (audioState.volume > 0 && audioState.muted) {
+      audioState.muted = false;
+    }
+    applyMasterGain();
+    savePreferences();
+    return getSettings();
+  }
+
+  function toggleMute() {
+    audioState.muted = !audioState.muted;
+    applyMasterGain();
+    savePreferences();
+    return getSettings();
+  }
+
+  function getSettings() {
+    return {
+      muted: audioState.muted,
+      volume: audioState.volume,
+      volumePercent: Math.round(audioState.volume * 100)
+    };
+  }
+
+  loadPreferences();
+
   RD.audio = {
     unlock: ensureContext,
     startMusic,
     pauseMusic,
     resumeMusic,
-    stopMusic
+    stopMusic,
+    playHit,
+    playCountdownTick,
+    playResultsFanfare,
+    setVolume,
+    toggleMute,
+    getSettings
   };
 })(window.RhythmDuel);

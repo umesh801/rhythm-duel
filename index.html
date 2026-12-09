@@ -44,9 +44,15 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="icon-btn" id="mute-toggle-btn" aria-label="Toggle audio mute" title="Mute / Unmute">
-          Sound: ON
-        </button>
+        <div class="audio-controls" aria-label="Audio controls">
+          <button type="button" class="icon-btn" id="mute-toggle-btn" aria-pressed="false" aria-label="Toggle audio mute" title="Mute / Unmute">
+            Sound: ON
+          </button>
+          <label class="volume-control" for="volume-slider">
+            <span class="sr-only">Master Volume</span>
+            <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" value="70" aria-label="Master volume" />
+          </label>
+        </div>
         <button type="button" class="menu-toggle-btn" id="menu-toggle-btn" aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation menu">
           Menu
         </button>

@@ -264,9 +264,54 @@
     }
   }
 
+  function syncAudioUi() {
+    if (!RD.audio || typeof RD.audio.getSettings !== 'function') return;
+    const settings = RD.audio.getSettings();
+    const muteBtn = document.getElementById('mute-toggle-btn');
+    const slider = document.getElementById('volume-slider');
+
+    if (muteBtn) {
+      muteBtn.textContent = settings.muted ? 'Sound: OFF' : 'Sound: ON';
+      muteBtn.setAttribute('aria-pressed', String(settings.muted));
+      muteBtn.classList.toggle('is-muted', settings.muted);
+    }
+
+    if (slider) {
+      slider.value = String(settings.muted ? 0 : settings.volumePercent);
+    }
+  }
+
+  function bindAudioControls() {
+    const muteBtn = document.getElementById('mute-toggle-btn');
+    const slider = document.getElementById('volume-slider');
+
+    if (muteBtn) {
+      muteBtn.addEventListener('click', () => {
+        if (RD.audio) {
+          RD.audio.unlock();
+          RD.audio.toggleMute();
+          syncAudioUi();
+        }
+      });
+    }
+
+    if (slider) {
+      slider.addEventListener('input', () => {
+        if (RD.audio) {
+          RD.audio.unlock();
+          RD.audio.setVolume(Number(slider.value));
+          syncAudioUi();
+        }
+      });
+    }
+
+    syncAudioUi();
+  }
+
   function init() {
     bindNavigationEvents();
     bindSetupEvents();
+    bindAudioControls();
     selectMode(state.setup.mode);
     selectDifficulty(state.setup.difficulty);
     selectDuration(state.setup.duration);

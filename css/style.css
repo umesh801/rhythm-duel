@@ -358,6 +358,29 @@ h4 {
   gap: 10px;
 }
 
+.audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.volume-control {
+  display: inline-flex;
+  align-items: center;
+}
+
+.volume-slider {
+  width: 86px;
+  height: 6px;
+  accent-color: var(--neon-blue);
+  cursor: pointer;
+}
+
+.icon-btn.is-muted {
+  color: var(--neon-red);
+  border-color: rgba(255, 77, 109, 0.45);
+}
+
 .menu-toggle-btn {
   display: none;
 }
