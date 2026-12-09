@@ -279,11 +279,48 @@ h4 {
   letter-spacing: 0.1em;
 }
 
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.35));
+  transition: transform var(--transition-fast);
+}
+
+.brand-link:hover .brand-logo {
+  transform: scale(1.06) rotate(-3deg);
+}
+
+.brand-lockup {
+  display: grid;
+  line-height: 1.05;
+}
+
 .brand-text {
   background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+.brand-tagline {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+}
+
+.hero-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-brand-emblem {
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.45));
 }
 
 .nav-list {
