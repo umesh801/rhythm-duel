@@ -424,10 +424,21 @@
 
   function updateMatchClock() {
     const remaining = Math.max(0, gameState.duration - gameState.elapsedTime);
-    const progressPct = Math.min(100, Math.max(0, (gameState.elapsedTime / gameState.duration) * 100));
+    const progressRatio = Math.min(1, Math.max(0, gameState.elapsedTime / gameState.duration));
+    const progressPct = progressRatio * 100;
 
     const timerEl = document.getElementById('hud-timer');
     const progressEl = document.getElementById('hud-progress-fill');
+    const diffBadge = document.getElementById('hud-difficulty-badge');
+    const arena = document.getElementById('game-arena');
+
+    const phase = getPhaseForProgress(progressRatio);
+    if (diffBadge) {
+      diffBadge.textContent = `${gameState.difficulty.toUpperCase()} • ${phase}`;
+    }
+    if (arena) {
+      arena.classList.toggle('is-overdrive', phase === 'OVERDRIVE');
+    }
 
     if (timerEl) {
       timerEl.textContent = formatClock(remaining);
@@ -522,12 +533,19 @@
     };
   }
 
+  function getPhaseForProgress(progress) {
+    if (progress >= 0.75) return 'OVERDRIVE';
+    if (progress >= 0.4) return 'SURGE';
+    return 'GROOVE';
+  }
+
   function generateBeatChart() {
     const cfg = DIFFICULTY_CONFIG[gameState.difficulty] || DIFFICULTY_CONFIG.medium;
     const beatSec = 60 / cfg.bpm;
     const stepSec = beatSec * cfg.stepBeats;
     const leadIn = Math.max(1.6, cfg.fallTime + 0.2);
     const endLimit = Math.max(leadIn + 2, gameState.duration - 0.9);
+    const playableSpan = Math.max(1, endLimit - leadIn);
     const rng = createSeededRng(Math.floor(gameState.duration * 97 + cfg.bpm * 13));
 
     const chartEvents = [];
@@ -535,16 +553,19 @@
     let stepIndex = 0;
 
     while (currentTime <= endLimit) {
+      const progress = Math.min(1, Math.max(0, (currentTime - leadIn) / playableSpan));
+      const phaseBoost = progress >= 0.75 ? 0.22 : (progress >= 0.4 ? 0.1 : 0);
       const motif = LANE_MOTIFS[Math.floor(stepIndex / 8) % LANE_MOTIFS.length];
       const baseLane = motif[stepIndex % motif.length];
       const isDownbeat = stepIndex % 2 === 0;
-      const shouldSpawn = isDownbeat || rng() < (0.55 + cfg.doubleStepChance * 0.45);
+      const shouldSpawn = isDownbeat || rng() < (0.5 + cfg.doubleStepChance * 0.42 + phaseBoost);
 
       if (shouldSpawn) {
         const lane = rng() < 0.25 ? Math.floor(rng() * 4) : baseLane;
         chartEvents.push({ lane, hitTime: currentTime });
 
-        if (cfg.chordChance > 0 && isDownbeat && rng() < cfg.chordChance) {
+        const effectiveChordChance = cfg.chordChance + (progress >= 0.75 ? 0.12 : 0);
+        if (cfg.chordChance > 0 && isDownbeat && rng() < effectiveChordChance) {
           const secondLane = (lane + 1 + Math.floor(rng() * 3)) % 4;
           chartEvents.push({ lane: secondLane, hitTime: currentTime });
         }
