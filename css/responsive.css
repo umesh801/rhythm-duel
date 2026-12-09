@@ -1,5 +1,5 @@
 /* ==========================================================================
-   RHYTHM DUEL — Responsive Breakpoints and Mobile Navigation
+   RHYTHM DUEL — Responsive Breakpoints, Touch Arena & Motion Accessibility
    ========================================================================== */
 
 @media (max-width: 960px) {
@@ -8,13 +8,56 @@
     gap: 28px;
   }
 
-  .card-grid--4 {
+  .card-grid--4,
+  .card-grid--3,
+  .difficulty-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .card-grid--3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .game-hud {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+    gap: 14px;
   }
+
+  .hud-center {
+    order: -1;
+    min-width: 0;
+  }
+
+  .hud-player--p2 {
+    justify-items: start;
+    text-align: left;
+  }
+}
+
+@media (max-width: 820px) {
+  .game-arena.is-duel {
+    grid-template-columns: 1fr;
+  }
+
+  .game-arena.is-duel .highway {
+    height: 320px;
+  }
+
+  .lb-row {
+    grid-template-columns: 44px 1fr auto;
+    grid-template-areas:
+      'pos player grade'
+      'meta score acc';
+    row-gap: 8px;
+  }
+
+  .lb-row--header {
+    display: none;
+  }
+
+  .lb-pos { grid-area: pos; }
+  .lb-player { grid-area: player; }
+  .lb-grade { grid-area: grade; }
+  .lb-meta { grid-area: meta; }
+  .lb-score { grid-area: score; }
+  .lb-acc { grid-area: acc; justify-self: end; }
 }
 
 @media (max-width: 768px) {
@@ -68,8 +111,15 @@
 
   .keybind-pair,
   .card-grid--4,
-  .card-grid--3 {
+  .card-grid--3,
+  .mode-grid,
+  .player-inputs-grid,
+  .difficulty-grid {
     grid-template-columns: 1fr;
+  }
+
+  .volume-control {
+    display: none;
   }
 }
 
@@ -82,11 +132,42 @@
     display: none;
   }
 
-  .hero-actions {
+  .hero-actions,
+  .setup-actions,
+  .results-actions {
     width: 100%;
   }
 
-  .hero-actions .btn {
+  .hero-actions .btn,
+  .setup-actions .btn,
+  .results-actions .btn {
     flex: 1 1 100%;
+  }
+
+  .highway {
+    height: 390px;
+  }
+
+  .receptor {
+    width: 44px;
+    height: 44px;
+    font-size: 0.92rem;
+  }
+
+  .setup-panel,
+  .preview-leaderboard-panel,
+  .modal-content {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

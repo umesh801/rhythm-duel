@@ -751,6 +751,26 @@
 
     if (quitBtn) quitBtn.addEventListener('click', exitToSetup);
     if (exitBtn) exitBtn.addEventListener('click', exitToSetup);
+
+    document.querySelectorAll('.lane').forEach((laneEl) => {
+      const player = Number(laneEl.dataset.player);
+      const lane = Number(laneEl.dataset.lane);
+
+      laneEl.addEventListener('pointerdown', (event) => {
+        if (!isGameViewActive()) return;
+        if (player === 2 && gameState.mode !== 'duel') return;
+        event.preventDefault();
+        setReceptorPressed(player, lane, true);
+        if (gameState.status === 'playing') {
+          onLanePress(player, lane);
+        }
+      });
+
+      const releaseLane = () => setReceptorPressed(player, lane, false);
+      laneEl.addEventListener('pointerup', releaseLane);
+      laneEl.addEventListener('pointerleave', releaseLane);
+      laneEl.addEventListener('pointercancel', releaseLane);
+    });
   }
 
   function init() {

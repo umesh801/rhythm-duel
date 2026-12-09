@@ -222,6 +222,8 @@
   justify-content: flex-end;
   align-items: center;
   padding-bottom: 16px;
+  touch-action: manipulation;
+  cursor: pointer;
 }
 
 .lane:last-child {
