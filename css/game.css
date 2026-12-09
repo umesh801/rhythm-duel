@@ -240,6 +240,35 @@
 .lane[data-lane="2"] .receptor { border-color: rgba(255, 46, 147, 0.55); }
 .lane[data-lane="3"] .receptor { border-color: rgba(0, 245, 212, 0.55); }
 
+.receptor.is-pressed {
+  transform: scale(0.92);
+  color: #ffffff;
+}
+
+.lane[data-lane="0"] .receptor.is-pressed {
+  background: rgba(0, 212, 255, 0.35);
+  border-color: var(--neon-blue);
+  box-shadow: 0 0 24px rgba(0, 212, 255, 0.75);
+}
+
+.lane[data-lane="1"] .receptor.is-pressed {
+  background: rgba(168, 85, 247, 0.35);
+  border-color: var(--neon-purple);
+  box-shadow: 0 0 24px rgba(168, 85, 247, 0.75);
+}
+
+.lane[data-lane="2"] .receptor.is-pressed {
+  background: rgba(255, 46, 147, 0.35);
+  border-color: var(--neon-pink);
+  box-shadow: 0 0 24px rgba(255, 46, 147, 0.75);
+}
+
+.lane[data-lane="3"] .receptor.is-pressed {
+  background: rgba(0, 245, 212, 0.35);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 24px rgba(0, 245, 212, 0.75);
+}
+
 /* Judgment Layer & Overlays */
 .judgment-layer {
   position: absolute;
