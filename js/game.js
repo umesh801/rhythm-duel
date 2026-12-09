@@ -460,6 +460,10 @@
       p2Stats: gameState.mode === 'duel' && RD.scoring ? RD.scoring.getStats(2) : null
     };
 
+    if (RD.audio && typeof RD.audio.stopMusic === 'function') {
+      RD.audio.stopMusic();
+    }
+
     if (RD.app && typeof RD.app.showResults === 'function') {
       RD.app.showResults(summary);
     }
@@ -629,8 +633,16 @@
     const pauseBtn = document.getElementById('pause-game-btn');
     if (pauseBtn) pauseBtn.textContent = 'Pause';
 
+    if (RD.audio && typeof RD.audio.unlock === 'function') {
+      RD.audio.unlock();
+    }
+
     runCountdown(() => {
       gameState.status = 'playing';
+      const cfg = DIFFICULTY_CONFIG[gameState.difficulty] || DIFFICULTY_CONFIG.medium;
+      if (RD.audio && typeof RD.audio.startMusic === 'function') {
+        RD.audio.startMusic(cfg.bpm);
+      }
       startLoop();
     });
   }
@@ -643,12 +655,18 @@
       gameState.status = 'paused';
       stopLoop();
       clearPressedStates();
+      if (RD.audio && typeof RD.audio.pauseMusic === 'function') {
+        RD.audio.pauseMusic();
+      }
       if (pauseOverlay) pauseOverlay.hidden = false;
       if (pauseBtn) pauseBtn.textContent = 'Resume';
     } else if (gameState.status === 'paused') {
       gameState.status = 'playing';
       if (pauseOverlay) pauseOverlay.hidden = true;
       if (pauseBtn) pauseBtn.textContent = 'Pause';
+      if (RD.audio && typeof RD.audio.resumeMusic === 'function') {
+        RD.audio.resumeMusic();
+      }
       startLoop();
     }
   }
@@ -667,6 +685,9 @@
     stopLoop();
     clearPressedStates();
     clearAllNoteElements();
+    if (RD.audio && typeof RD.audio.stopMusic === 'function') {
+      RD.audio.stopMusic();
+    }
     const pauseOverlay = document.getElementById('pause-overlay');
     const countdownOverlay = document.getElementById('countdown-overlay');
     const pauseBtn = document.getElementById('pause-game-btn');
