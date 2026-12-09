@@ -25,10 +25,35 @@
   ]);
 
   const DIFFICULTY_CONFIG = {
-    easy: { bpm: 104, fallTime: 1.85 },
-    medium: { bpm: 124, fallTime: 1.45 },
-    hard: { bpm: 144, fallTime: 1.15 }
+    easy: {
+      bpm: 104,
+      fallTime: 1.85,
+      stepBeats: 1.0,
+      chordChance: 0,
+      doubleStepChance: 0.15
+    },
+    medium: {
+      bpm: 124,
+      fallTime: 1.45,
+      stepBeats: 0.5,
+      chordChance: 0.14,
+      doubleStepChance: 0.35
+    },
+    hard: {
+      bpm: 144,
+      fallTime: 1.15,
+      stepBeats: 0.5,
+      chordChance: 0.26,
+      doubleStepChance: 0.65
+    }
   };
+
+  const LANE_MOTIFS = [
+    [0, 1, 2, 3, 2, 1, 0, 2],
+    [0, 2, 1, 3, 0, 2, 3, 1],
+    [3, 2, 1, 0, 1, 2, 3, 1],
+    [0, 0, 2, 1, 3, 3, 1, 2]
+  ];
 
   const gameState = {
     initialized: false,
@@ -266,6 +291,65 @@
     }
   }
 
+  function createSeededRng(seed) {
+    let state = (seed >>> 0) || 1;
+    return function nextRandom() {
+      state = (1664525 * state + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+  }
+
+  function generateBeatChart() {
+    const cfg = DIFFICULTY_CONFIG[gameState.difficulty] || DIFFICULTY_CONFIG.medium;
+    const beatSec = 60 / cfg.bpm;
+    const stepSec = beatSec * cfg.stepBeats;
+    const leadIn = Math.max(1.6, cfg.fallTime + 0.2);
+    const endLimit = Math.max(leadIn + 2, gameState.duration - 0.9);
+    const rng = createSeededRng(Math.floor(gameState.duration * 97 + cfg.bpm * 13));
+
+    const chartEvents = [];
+    let currentTime = leadIn;
+    let stepIndex = 0;
+
+    while (currentTime <= endLimit) {
+      const motif = LANE_MOTIFS[Math.floor(stepIndex / 8) % LANE_MOTIFS.length];
+      const baseLane = motif[stepIndex % motif.length];
+      const isDownbeat = stepIndex % 2 === 0;
+      const shouldSpawn = isDownbeat || rng() < (0.55 + cfg.doubleStepChance * 0.45);
+
+      if (shouldSpawn) {
+        const lane = rng() < 0.25 ? Math.floor(rng() * 4) : baseLane;
+        chartEvents.push({ lane, hitTime: currentTime });
+
+        if (cfg.chordChance > 0 && isDownbeat && rng() < cfg.chordChance) {
+          const secondLane = (lane + 1 + Math.floor(rng() * 3)) % 4;
+          chartEvents.push({ lane: secondLane, hitTime: currentTime });
+        }
+      }
+
+      currentTime += stepSec;
+      stepIndex += 1;
+    }
+
+    const players = gameState.mode === 'duel' ? [1, 2] : [1];
+    const notes = [];
+    players.forEach((player) => {
+      chartEvents.forEach((evt) => {
+        notes.push({
+          id: ++gameState.noteIdCounter,
+          player,
+          lane: evt.lane,
+          hitTime: evt.hitTime,
+          judged: false,
+          el: null
+        });
+      });
+    });
+
+    notes.sort((a, b) => a.hitTime - b.hitTime);
+    gameState.notes = notes;
+  }
+
   function startMatch(config) {
     init();
     stopLoop();
@@ -274,6 +358,7 @@
     configureArenaView(config || {});
     gameState.elapsedTime = 0;
     gameState.noteIdCounter = 0;
+    generateBeatChart();
     gameState.status = 'playing';
     startLoop();
   }
