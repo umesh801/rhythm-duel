@@ -1261,3 +1261,121 @@ h4 {
   gap: 14px;
 }
 
+/* ==========================================================================
+   Leaderboard & High-Score Preview
+   ========================================================================== */
+
+.leaderboard-stack {
+  display: grid;
+  gap: 24px;
+}
+
+.leaderboard-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.leaderboard-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.leaderboard-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.leaderboard-panel {
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+}
+
+.lb-row {
+  display: grid;
+  grid-template-columns: 52px 1.4fr 1fr 0.9fr 0.8fr 64px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(8, 11, 22, 0.78);
+  border: 1px solid var(--border-subtle);
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.lb-row:hover {
+  transform: translateX(3px);
+  border-color: rgba(0, 212, 255, 0.35);
+}
+
+.lb-row--header {
+  background: transparent;
+  border: none;
+  padding-block: 4px 8px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.lb-row--header:hover {
+  transform: none;
+}
+
+.lb-pos {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.lb-row--top-1 .lb-pos { color: var(--neon-gold); }
+.lb-row--top-2 .lb-pos { color: var(--neon-blue); }
+.lb-row--top-3 .lb-pos { color: var(--neon-pink); }
+
+.lb-player {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lb-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lb-score {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--neon-cyan);
+}
+
+.lb-acc {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.lb-grade {
+  justify-self: end;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9rem;
+  background: rgba(0, 212, 255, 0.14);
+  border: 1px solid rgba(0, 212, 255, 0.4);
+  color: var(--neon-cyan);
+}
+

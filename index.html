@@ -512,9 +512,29 @@
 
     <!-- View 5: Leaderboard -->
     <section id="leaderboard-view" class="app-view" aria-labelledby="leaderboard-title" hidden>
-      <div class="container">
-        <h2 id="leaderboard-title">Leaderboard</h2>
-        <div id="leaderboard-container"></div>
+      <div class="container leaderboard-stack">
+        <div class="leaderboard-top">
+          <div class="section-header">
+            <span class="badge badge--purple">HALL OF FAME</span>
+            <h2 id="leaderboard-title" class="section-heading">Neon Leaderboard</h2>
+            <p class="section-subtitle">Top local high scores saved automatically across Solo Practice and Two-Player Duels.</p>
+          </div>
+          <div class="leaderboard-top-actions">
+            <button type="button" class="btn btn-primary" data-nav="setup">Play a Match</button>
+            <button type="button" class="btn btn-ghost" id="clear-leaderboard-btn">Clear Scores</button>
+          </div>
+        </div>
+
+        <div class="leaderboard-filters" id="leaderboard-filters" role="group" aria-label="Filter leaderboard">
+          <button type="button" class="pill-btn is-selected" data-filter="all">All Runs</button>
+          <button type="button" class="pill-btn" data-filter="solo">Solo</button>
+          <button type="button" class="pill-btn" data-filter="duel">Duel</button>
+          <button type="button" class="pill-btn" data-filter="easy">Easy</button>
+          <button type="button" class="pill-btn" data-filter="medium">Medium</button>
+          <button type="button" class="pill-btn" data-filter="hard">Hard</button>
+        </div>
+
+        <div id="leaderboard-container" class="glass-panel leaderboard-panel"></div>
       </div>
     </section>
   </main>
