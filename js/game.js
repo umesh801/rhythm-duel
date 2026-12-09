@@ -223,6 +223,27 @@
     layer.appendChild(popup);
   }
 
+  function syncDuelStanding() {
+    const leadBadge = document.getElementById('hud-lead-badge');
+    const p1Board = document.getElementById('p1-board');
+    const p2Board = document.getElementById('p2-board');
+
+    if (gameState.mode !== 'duel') {
+      if (p1Board) p1Board.classList.remove('is-leading');
+      if (p2Board) p2Board.classList.remove('is-leading');
+      return;
+    }
+
+    if (!RD.scoring || typeof RD.scoring.getDuelStanding !== 'function') return;
+    const standing = RD.scoring.getDuelStanding(gameState.player1Name, gameState.player2Name);
+
+    if (leadBadge) {
+      leadBadge.textContent = standing.label;
+    }
+    if (p1Board) p1Board.classList.toggle('is-leading', standing.leader === 1);
+    if (p2Board) p2Board.classList.toggle('is-leading', standing.leader === 2);
+  }
+
   function syncPlayerHud(player) {
     if (!RD.scoring || typeof RD.scoring.getStats !== 'function') return;
     const stats = RD.scoring.getStats(player);
@@ -244,6 +265,8 @@
     if (countsEl) {
       countsEl.textContent = `P: ${stats.perfect} • G: ${stats.good} • M: ${stats.miss}`;
     }
+
+    syncDuelStanding();
   }
 
   function handleNoteJudgment(player, lane, deltaSec) {

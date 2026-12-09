@@ -90,6 +90,26 @@
     };
   }
 
+  function getDuelStanding(p1Name, p2Name) {
+    const p1 = getStats(1);
+    const p2 = getStats(2);
+    const diff = p1.score - p2.score;
+
+    if (diff > 0) {
+      return { leader: 1, margin: diff, label: `${p1Name || 'P1'} LEADS +${diff}` };
+    }
+    if (diff < 0) {
+      return { leader: 2, margin: Math.abs(diff), label: `${p2Name || 'P2'} LEADS +${Math.abs(diff)}` };
+    }
+    if (p1.accuracy > p2.accuracy) {
+      return { leader: 1, margin: 0, label: `${p1Name || 'P1'} EDGE (ACC)` };
+    }
+    if (p2.accuracy > p1.accuracy) {
+      return { leader: 2, margin: 0, label: `${p2Name || 'P2'} EDGE (ACC)` };
+    }
+    return { leader: 0, margin: 0, label: 'TIED' };
+  }
+
   RD.scoring = {
     POINTS,
     resetAll,
@@ -97,6 +117,7 @@
     recordJudgment,
     calculateAccuracy,
     getRank,
-    getStats
+    getStats,
+    getDuelStanding
   };
 })(window.RhythmDuel);
