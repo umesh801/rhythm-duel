@@ -174,9 +174,68 @@
     updateMatchupPreview();
   }
 
+  const DIFFICULTY_META = {
+    easy: 'EASY • 104 BPM',
+    medium: 'MEDIUM • 124 BPM',
+    hard: 'HARD • 144 BPM'
+  };
+
+  function selectDifficulty(difficulty) {
+    if (!DIFFICULTY_META[difficulty]) return;
+    state.setup.difficulty = difficulty;
+
+    document.querySelectorAll('.choice-card[data-difficulty]').forEach((card) => {
+      const isSelected = card.dataset.difficulty === difficulty;
+      card.classList.toggle('is-selected', isSelected);
+      card.setAttribute('aria-pressed', String(isSelected));
+    });
+
+    const badge = document.getElementById('selected-difficulty-badge');
+    if (badge) {
+      badge.textContent = DIFFICULTY_META[difficulty];
+    }
+  }
+
+  function selectDuration(seconds) {
+    const parsed = Number(seconds);
+    if (![30, 60, 90, 120].includes(parsed)) return;
+    state.setup.duration = parsed;
+
+    document.querySelectorAll('.pill-btn[data-duration]').forEach((btn) => {
+      const isSelected = Number(btn.dataset.duration) === parsed;
+      btn.classList.toggle('is-selected', isSelected);
+      btn.setAttribute('aria-pressed', String(isSelected));
+    });
+
+    const label = document.getElementById('selected-duration-label');
+    if (label) {
+      label.textContent = `${parsed} Seconds`;
+    }
+  }
+
+  function startConfiguredMatch() {
+    const p1Input = document.getElementById('player1-name');
+    const p2Input = document.getElementById('player2-name');
+    state.setup.player1Name = sanitizePlayerName(p1Input ? p1Input.value : state.setup.player1Name, 'Player 1');
+    state.setup.player2Name = sanitizePlayerName(p2Input ? p2Input.value : state.setup.player2Name, 'Player 2');
+
+    navigateTo('game');
+    if (RD.game && typeof RD.game.startMatch === 'function') {
+      RD.game.startMatch({ ...state.setup });
+    }
+  }
+
   function bindSetupEvents() {
     document.querySelectorAll('.choice-card[data-mode]').forEach((card) => {
       card.addEventListener('click', () => selectMode(card.dataset.mode));
+    });
+
+    document.querySelectorAll('.choice-card[data-difficulty]').forEach((card) => {
+      card.addEventListener('click', () => selectDifficulty(card.dataset.difficulty));
+    });
+
+    document.querySelectorAll('.pill-btn[data-duration]').forEach((btn) => {
+      btn.addEventListener('click', () => selectDuration(btn.dataset.duration));
     });
 
     const p1Input = document.getElementById('player1-name');
@@ -195,12 +254,22 @@
         updateMatchupPreview();
       });
     }
+
+    const setupForm = document.getElementById('setup-form');
+    if (setupForm) {
+      setupForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        startConfiguredMatch();
+      });
+    }
   }
 
   function init() {
     bindNavigationEvents();
     bindSetupEvents();
     selectMode(state.setup.mode);
+    selectDifficulty(state.setup.difficulty);
+    selectDuration(state.setup.duration);
     navigateTo('landing');
   }
 
@@ -210,6 +279,9 @@
     openModal,
     closeModal,
     selectMode,
+    selectDifficulty,
+    selectDuration,
+    startConfiguredMatch,
     getSetupConfig: () => ({ ...state.setup }),
     getState: () => ({ ...state })
   };

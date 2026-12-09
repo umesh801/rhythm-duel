@@ -274,7 +274,60 @@
               </div>
             </div>
           </div>
-          <div id="setup-difficulty-slot"></div>
+          <!-- Step 3: Difficulty Selection -->
+          <div class="setup-block">
+            <div class="setup-block-header">
+              <h3>3. Select Difficulty</h3>
+              <span class="badge" id="selected-difficulty-badge">MEDIUM &bull; 124 BPM</span>
+            </div>
+            <div class="difficulty-grid" role="radiogroup" aria-label="Difficulty">
+              <button type="button" class="choice-card" data-difficulty="easy" aria-pressed="false">
+                <div class="choice-card-top">
+                  <span class="choice-title">Easy</span>
+                  <span class="badge">104 BPM</span>
+                </div>
+                <p class="choice-desc">Relaxed note spacing and generous timing windows for warming up.</p>
+                <div class="choice-meta">Single notes &bull; Steady pace</div>
+              </button>
+
+              <button type="button" class="choice-card is-selected" data-difficulty="medium" aria-pressed="true">
+                <div class="choice-card-top">
+                  <span class="choice-title">Medium</span>
+                  <span class="badge badge--purple">124 BPM</span>
+                </div>
+                <p class="choice-desc">Balanced arcade tempo with rhythmic stairs and occasional chord pairs.</p>
+                <div class="choice-meta">Balanced flow &bull; Standard windows</div>
+              </button>
+
+              <button type="button" class="choice-card" data-difficulty="hard" aria-pressed="false">
+                <div class="choice-card-top">
+                  <span class="choice-title">Hard</span>
+                  <span class="badge badge--pink">144 BPM</span>
+                </div>
+                <p class="choice-desc">High-speed drops, rapid double notes, and razor-sharp precision windows.</p>
+                <div class="choice-meta">Fast streams &bull; Tight windows</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 4: Match Duration -->
+          <div class="setup-block">
+            <div class="setup-block-header">
+              <h3>4. Match Duration</h3>
+              <span class="choice-meta" id="selected-duration-label">60 Seconds</span>
+            </div>
+            <div class="duration-pills" role="radiogroup" aria-label="Match Duration">
+              <button type="button" class="pill-btn" data-duration="30" aria-pressed="false">30s Sprint</button>
+              <button type="button" class="pill-btn is-selected" data-duration="60" aria-pressed="true">60s Standard</button>
+              <button type="button" class="pill-btn" data-duration="90" aria-pressed="false">90s Extended</button>
+              <button type="button" class="pill-btn" data-duration="120" aria-pressed="false">120s Endurance</button>
+            </div>
+          </div>
+
+          <div class="setup-actions">
+            <button type="button" class="btn btn-ghost" data-nav="landing">Back to Home</button>
+            <button type="submit" class="btn btn-primary" id="start-game-btn">Start Rhythm Battle</button>
+          </div>
         </form>
       </div>
     </section>
