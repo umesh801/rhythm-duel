@@ -22,7 +22,9 @@
       perfect: 0,
       good: 0,
       miss: 0,
-      totalJudged: 0
+      totalJudged: 0,
+      combo: 0,
+      maxCombo: 0
     };
   }
 
@@ -44,6 +46,16 @@
     stats[key] += 1;
     stats.totalJudged += 1;
     stats.score += POINTS[key];
+
+    if (key === 'miss') {
+      stats.combo = 0;
+    } else {
+      stats.combo += 1;
+      if (stats.combo > stats.maxCombo) {
+        stats.maxCombo = stats.combo;
+      }
+    }
+
     playerStats[player] = stats;
 
     return {

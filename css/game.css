@@ -67,6 +67,17 @@
 
 .hud-value--combo {
   color: var(--neon-gold);
+  transition: transform 120ms var(--ease-out), color 120ms ease;
+}
+
+.hud-value--combo.is-hot-combo {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 12px rgba(0, 245, 212, 0.55);
+}
+
+.hud-value--combo.is-blazing-combo {
+  color: var(--neon-pink);
+  text-shadow: 0 0 16px rgba(255, 46, 147, 0.7);
 }
 
 .hud-center {

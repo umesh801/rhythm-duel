@@ -204,7 +204,7 @@
     }, 260);
   }
 
-  function showJudgmentPopup(player, judgment) {
+  function showJudgmentPopup(player, judgment, combo) {
     const layer = document.getElementById(player === 1 ? 'p1-judgment' : 'p2-judgment');
     if (!layer) return;
 
@@ -214,10 +214,12 @@
       miss: 'MISS'
     };
 
+    const suffix = judgment !== 'miss' && combo >= 2 ? ` • ${combo}x` : '';
+
     layer.innerHTML = '';
     const popup = document.createElement('div');
     popup.className = `judgment-popup judgment-popup--${judgment}`;
-    popup.textContent = labels[judgment] || 'MISS';
+    popup.textContent = `${labels[judgment] || 'MISS'}${suffix}`;
     layer.appendChild(popup);
   }
 
@@ -226,9 +228,15 @@
     const stats = RD.scoring.getStats(player);
 
     const scoreEl = document.getElementById(player === 1 ? 'hud-p1-score' : 'hud-p2-score');
+    const comboEl = document.getElementById(player === 1 ? 'hud-p1-combo' : 'hud-p2-combo');
     const countsEl = document.getElementById(player === 1 ? 'board-p1-counts' : 'board-p2-counts');
 
     if (scoreEl) scoreEl.textContent = stats.score.toLocaleString();
+    if (comboEl) {
+      comboEl.textContent = `${stats.combo}x`;
+      comboEl.classList.toggle('is-hot-combo', stats.combo >= 10 && stats.combo < 25);
+      comboEl.classList.toggle('is-blazing-combo', stats.combo >= 25);
+    }
     if (countsEl) {
       countsEl.textContent = `P: ${stats.perfect} • G: ${stats.good} • M: ${stats.miss}`;
     }
@@ -240,13 +248,15 @@
       ? RD.scoring.evaluateTiming(deltaSec, cfg)
       : 'good';
 
+    let combo = 0;
     if (RD.scoring && typeof RD.scoring.recordJudgment === 'function') {
-      RD.scoring.recordJudgment(player, judgment);
+      const outcome = RD.scoring.recordJudgment(player, judgment);
+      combo = outcome.stats.combo;
       syncPlayerHud(player);
     }
 
     triggerHitBurst(player, lane, judgment);
-    showJudgmentPopup(player, judgment);
+    showJudgmentPopup(player, judgment, combo);
   }
 
   function handleNoteMissed(player, _lane) {
@@ -254,7 +264,7 @@
       RD.scoring.recordJudgment(player, 'miss');
       syncPlayerHud(player);
     }
-    showJudgmentPopup(player, 'miss');
+    showJudgmentPopup(player, 'miss', 0);
   }
 
   function onLanePress(player, lane) {
