@@ -269,6 +269,53 @@
   box-shadow: 0 0 24px rgba(0, 245, 212, 0.75);
 }
 
+/* Falling Musical Notes */
+.note {
+  position: absolute;
+  top: 0;
+  left: 14%;
+  width: 72%;
+  height: 22px;
+  border-radius: 8px;
+  z-index: 4;
+  will-change: transform;
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.note::after {
+  content: '';
+  position: absolute;
+  inset: 3px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.note--lane-0 {
+  background: linear-gradient(90deg, #0284c7, #00d4ff);
+  box-shadow: 0 0 18px rgba(0, 212, 255, 0.75);
+}
+
+.note--lane-1 {
+  background: linear-gradient(90deg, #7e22ce, #a855f7);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.75);
+}
+
+.note--lane-2 {
+  background: linear-gradient(90deg, #db2777, #ff2e93);
+  box-shadow: 0 0 18px rgba(255, 46, 147, 0.75);
+}
+
+.note--lane-3 {
+  background: linear-gradient(90deg, #0d9488, #00f5d4);
+  box-shadow: 0 0 18px rgba(0, 245, 212, 0.75);
+}
+
+.note.is-hit {
+  opacity: 0;
+  transition: opacity 90ms ease-out;
+}
+
 /* Judgment Layer & Overlays */
 .judgment-layer {
   position: absolute;

@@ -24,6 +24,12 @@
     'ArrowRight'
   ]);
 
+  const DIFFICULTY_CONFIG = {
+    easy: { bpm: 104, fallTime: 1.85 },
+    medium: { bpm: 124, fallTime: 1.45 },
+    hard: { bpm: 144, fallTime: 1.15 }
+  };
+
   const gameState = {
     initialized: false,
     status: 'idle', // idle | countdown | playing | paused | finished
@@ -32,7 +38,12 @@
     duration: 60,
     player1Name: 'Player 1',
     player2Name: 'Player 2',
-    pressedKeys: new Set()
+    pressedKeys: new Set(),
+    elapsedTime: 0,
+    lastFrameTime: 0,
+    rafId: null,
+    notes: [],
+    noteIdCounter: 0
   };
 
   function getReceptorEl(player, lane) {
@@ -154,28 +165,138 @@
     if (diffBadge) diffBadge.textContent = gameState.difficulty.toUpperCase();
   }
 
+  function getLaneTrackEl(player, lane) {
+    const containerId = player === 1 ? 'p1-lanes' : 'p2-lanes';
+    const container = document.getElementById(containerId);
+    if (!container) return null;
+    return container.querySelector(`.lane[data-lane="${lane}"] .note-track`);
+  }
+
+  function clearAllNoteElements() {
+    document.querySelectorAll('.note-track').forEach((track) => {
+      track.innerHTML = '';
+    });
+    gameState.notes = [];
+  }
+
+  function createNoteElement(note) {
+    const track = getLaneTrackEl(note.player, note.lane);
+    if (!track) return null;
+    const el = document.createElement('div');
+    el.className = `note note--lane-${note.lane}`;
+    el.dataset.noteId = String(note.id);
+    track.appendChild(el);
+    return el;
+  }
+
+  function getHighwayGeometry(player) {
+    const highway = document.getElementById(player === 1 ? 'p1-highway' : 'p2-highway');
+    const height = highway ? highway.clientHeight : 460;
+    const hitLineY = Math.max(240, height - 44);
+    const noteHeight = 22;
+    return { height, hitLineY, noteHeight };
+  }
+
+  function updateNotes(dt) {
+    const cfg = DIFFICULTY_CONFIG[gameState.difficulty] || DIFFICULTY_CONFIG.medium;
+    const fallTime = cfg.fallTime;
+    const geo1 = getHighwayGeometry(1);
+    const geo2 = gameState.mode === 'duel' ? getHighwayGeometry(2) : geo1;
+
+    for (let i = gameState.notes.length - 1; i >= 0; i -= 1) {
+      const note = gameState.notes[i];
+      if (note.judged) continue;
+
+      const timeUntilHit = note.hitTime - gameState.elapsedTime;
+      if (timeUntilHit > fallTime) continue;
+
+      const geo = note.player === 1 ? geo1 : geo2;
+      const progress = 1 - (timeUntilHit / fallTime);
+      const targetCenterY = geo.hitLineY - (geo.noteHeight / 2);
+      const y = -geo.noteHeight + progress * (targetCenterY + geo.noteHeight);
+
+      if (!note.el) {
+        note.el = createNoteElement(note);
+      }
+
+      if (note.el) {
+        note.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+      }
+
+      if (y > geo.height + 36) {
+        if (note.el && note.el.parentNode) {
+          note.el.parentNode.removeChild(note.el);
+        }
+        note.judged = true;
+      }
+    }
+
+    void dt;
+  }
+
+  function animationLoop(timestamp) {
+    if (gameState.status !== 'playing') {
+      gameState.rafId = null;
+      return;
+    }
+
+    if (!gameState.lastFrameTime) {
+      gameState.lastFrameTime = timestamp;
+    }
+
+    const dt = Math.min(0.05, (timestamp - gameState.lastFrameTime) / 1000);
+    gameState.lastFrameTime = timestamp;
+    gameState.elapsedTime += dt;
+
+    updateNotes(dt);
+
+    gameState.rafId = window.requestAnimationFrame(animationLoop);
+  }
+
+  function startLoop() {
+    stopLoop();
+    gameState.lastFrameTime = 0;
+    gameState.rafId = window.requestAnimationFrame(animationLoop);
+  }
+
+  function stopLoop() {
+    if (gameState.rafId !== null) {
+      window.cancelAnimationFrame(gameState.rafId);
+      gameState.rafId = null;
+    }
+  }
+
   function startMatch(config) {
     init();
+    stopLoop();
     clearPressedStates();
+    clearAllNoteElements();
     configureArenaView(config || {});
+    gameState.elapsedTime = 0;
+    gameState.noteIdCounter = 0;
     gameState.status = 'playing';
+    startLoop();
   }
 
   function togglePause() {
     if (gameState.status === 'playing') {
       gameState.status = 'paused';
+      stopLoop();
       const pauseOverlay = document.getElementById('pause-overlay');
       if (pauseOverlay) pauseOverlay.hidden = false;
     } else if (gameState.status === 'paused') {
       gameState.status = 'playing';
       const pauseOverlay = document.getElementById('pause-overlay');
       if (pauseOverlay) pauseOverlay.hidden = true;
+      startLoop();
     }
   }
 
   function stopMatch() {
     gameState.status = 'idle';
+    stopLoop();
     clearPressedStates();
+    clearAllNoteElements();
     const pauseOverlay = document.getElementById('pause-overlay');
     const countdownOverlay = document.getElementById('countdown-overlay');
     if (pauseOverlay) pauseOverlay.hidden = true;
