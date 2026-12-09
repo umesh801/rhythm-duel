@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="RHYTHM DUEL — A dark futuristic interactive music rhythm battle game with Solo Practice and Two-Player Duel modes." />
+  <title>RHYTHM DUEL — Interactive Music Rhythm Battle Game</title>
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/game.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body class="theme-dark">
+  <!-- Ambient Background Layer -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--purple" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--blue" aria-hidden="true"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#landing-view" class="brand-link" data-nav="landing" aria-label="RHYTHM DUEL Home">
+        <span class="brand-text">RHYTHM DUEL</span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><button type="button" class="nav-btn is-active" data-nav="landing">Home</button></li>
+          <li><button type="button" class="nav-btn" data-nav="setup">Play</button></li>
+          <li><button type="button" class="nav-btn" data-nav="leaderboard">Leaderboard</button></li>
+          <li><button type="button" class="nav-btn" id="open-instructions-btn">How to Play</button></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="mute-toggle-btn" aria-label="Toggle audio mute" title="Mute / Unmute">
+          Sound: ON
+        </button>
+        <button type="button" class="menu-toggle-btn" id="menu-toggle-btn" aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation menu">
+          Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Application Views -->
+  <main class="app-main" id="app-main">
+    <!-- View 1: Landing Page -->
+    <section id="landing-view" class="app-view is-active" aria-labelledby="hero-title">
+      <div class="container">
+        <h1 id="hero-title">RHYTHM DUEL</h1>
+        <p>Interactive Music Rhythm Battle Game — Solo Practice &amp; Two-Player Duel.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-nav="setup">Play Now</button>
+          <button type="button" class="btn btn-secondary" id="hero-guide-btn">How to Play</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Player & Match Setup -->
+    <section id="setup-view" class="app-view" aria-labelledby="setup-title" hidden>
+      <div class="container">
+        <h2 id="setup-title">Match Setup</h2>
+        <p>Configure game mode, player names, difficulty, and match duration.</p>
+        <div id="setup-container"></div>
+      </div>
+    </section>
+
+    <!-- View 3: Active Rhythm Game Arena -->
+    <section id="game-view" class="app-view" aria-labelledby="game-hud-title" hidden>
+      <div class="container">
+        <h2 id="game-hud-title" class="sr-only">Rhythm Duel Arena</h2>
+        <div id="game-hud"></div>
+        <div id="game-arena"></div>
+      </div>
+    </section>
+
+    <!-- View 4: Post-Match Results -->
+    <section id="results-view" class="app-view" aria-labelledby="results-title" hidden>
+      <div class="container">
+        <h2 id="results-title">Match Results</h2>
+        <div id="results-container"></div>
+      </div>
+    </section>
+
+    <!-- View 5: Leaderboard -->
+    <section id="leaderboard-view" class="app-view" aria-labelledby="leaderboard-title" hidden>
+      <div class="container">
+        <h2 id="leaderboard-title">Leaderboard</h2>
+        <div id="leaderboard-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Instructions / Controls Modal -->
+  <div id="instructions-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="instructions-modal-title" hidden>
+    <div class="modal-backdrop" data-close-modal="instructions-modal"></div>
+    <div class="modal-content">
+      <header class="modal-header">
+        <h2 id="instructions-modal-title">How to Play &amp; Controls</h2>
+        <button type="button" class="icon-btn" data-close-modal="instructions-modal" aria-label="Close instructions">&times;</button>
+      </header>
+      <div class="modal-body" id="instructions-modal-body">
+        <p>Hit falling notes in time with the beat using your keyboard lanes.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>RHYTHM DUEL &mdash; Built with HTML5, CSS3, Vanilla JS &amp; Web Audio API.</p>
+    </div>
+  </footer>
+
+  <!-- Application Scripts -->
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/scoring.js"></script>
+  <script defer src="js/leaderboard.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
