@@ -334,10 +334,153 @@
 
     <!-- View 3: Active Rhythm Game Arena -->
     <section id="game-view" class="app-view" aria-labelledby="game-hud-title" hidden>
-      <div class="container">
+      <div class="container game-shell">
         <h2 id="game-hud-title" class="sr-only">Rhythm Duel Arena</h2>
-        <div id="game-hud"></div>
-        <div id="game-arena"></div>
+
+        <!-- Live Match HUD -->
+        <div id="game-hud" class="game-hud glass-panel">
+          <!-- Player 1 HUD -->
+          <div class="hud-player hud-player--p1" id="hud-p1">
+            <div class="hud-player-head">
+              <span class="badge">P1</span>
+              <span class="hud-name" id="hud-p1-name">Player 1</span>
+            </div>
+            <div class="hud-stats">
+              <div class="hud-stat">
+                <span class="hud-label">Score</span>
+                <span class="hud-value" id="hud-p1-score">0</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">Combo</span>
+                <span class="hud-value hud-value--combo" id="hud-p1-combo">0x</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">Accuracy</span>
+                <span class="hud-value" id="hud-p1-accuracy">100.0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Match Status & Controls -->
+          <div class="hud-center">
+            <div class="hud-meta-row">
+              <span class="badge badge--purple" id="hud-difficulty-badge">MEDIUM</span>
+              <span class="hud-timer" id="hud-timer">01:00</span>
+              <span class="badge badge--pink" id="hud-lead-badge" hidden>TIED</span>
+            </div>
+            <div class="hud-progress-track" aria-label="Track progress">
+              <div class="hud-progress-fill" id="hud-progress-fill"></div>
+            </div>
+            <div class="hud-controls">
+              <button type="button" class="icon-btn" id="pause-game-btn" aria-label="Pause or resume game">Pause</button>
+              <button type="button" class="icon-btn" id="quit-game-btn" aria-label="Quit to setup">Quit</button>
+            </div>
+          </div>
+
+          <!-- Player 2 HUD -->
+          <div class="hud-player hud-player--p2" id="hud-p2" hidden>
+            <div class="hud-player-head">
+              <span class="badge badge--pink">P2</span>
+              <span class="hud-name" id="hud-p2-name">Player 2</span>
+            </div>
+            <div class="hud-stats">
+              <div class="hud-stat">
+                <span class="hud-label">Score</span>
+                <span class="hud-value" id="hud-p2-score">0</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">Combo</span>
+                <span class="hud-value hud-value--combo" id="hud-p2-combo">0x</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label">Accuracy</span>
+                <span class="hud-value" id="hud-p2-accuracy">100.0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Arena Stage -->
+        <div id="game-arena" class="game-arena is-solo">
+          <!-- Player 1 Highway -->
+          <div class="player-board glass-panel" id="p1-board" data-player="1">
+            <div class="board-header">
+              <span class="board-player-tag" id="board-p1-tag">Player 1</span>
+              <span class="board-counts" id="board-p1-counts">P: 0 &bull; G: 0 &bull; M: 0</span>
+            </div>
+            <div class="highway" id="p1-highway">
+              <div class="hit-line" aria-hidden="true"></div>
+              <div class="lanes-container" id="p1-lanes">
+                <div class="lane" data-player="1" data-lane="0">
+                  <div class="note-track"></div>
+                  <div class="receptor" data-key="A"><span>A</span></div>
+                </div>
+                <div class="lane" data-player="1" data-lane="1">
+                  <div class="note-track"></div>
+                  <div class="receptor" data-key="S"><span>S</span></div>
+                </div>
+                <div class="lane" data-player="1" data-lane="2">
+                  <div class="note-track"></div>
+                  <div class="receptor" data-key="D"><span>D</span></div>
+                </div>
+                <div class="lane" data-player="1" data-lane="3">
+                  <div class="note-track"></div>
+                  <div class="receptor" data-key="F"><span>F</span></div>
+                </div>
+              </div>
+              <div class="judgment-layer" id="p1-judgment" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- Player 2 Highway (Duel Mode) -->
+          <div class="player-board glass-panel" id="p2-board" data-player="2" hidden>
+            <div class="board-header">
+              <span class="board-player-tag" id="board-p2-tag">Player 2</span>
+              <span class="board-counts" id="board-p2-counts">P: 0 &bull; G: 0 &bull; M: 0</span>
+            </div>
+            <div class="highway" id="p2-highway">
+              <div class="hit-line" aria-hidden="true"></div>
+              <div class="lanes-container" id="p2-lanes">
+                <div class="lane" data-player="2" data-lane="0">
+                  <div class="note-track"></div>
+                  <div class="receptor" data-key="J"><span>J</span></div>
+                </div>
+                <div class="lane" data-player="2" data-lane="1">
+                  <div class="note-track"></div>
+                  <div class="receptor" data-key="K"><span>K</span></div>
+                </div>
+                <div class="lane" data-player="2" data-lane="2">
+                  <div class="note-track"></div>
+                  <div class="receptor" data-key="L"><span>L</span></div>
+                </div>
+                <div class="lane" data-player="2" data-lane="3">
+                  <div class="note-track"></div>
+                  <div class="receptor" data-key=";"><span>;</span></div>
+                </div>
+              </div>
+              <div class="judgment-layer" id="p2-judgment" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- Countdown Overlay -->
+          <div class="arena-overlay" id="countdown-overlay" hidden>
+            <div class="countdown-text" id="countdown-text">3</div>
+            <p class="countdown-sub">Get Ready &mdash; Fingers on Home Row</p>
+          </div>
+
+          <!-- Pause Overlay -->
+          <div class="arena-overlay" id="pause-overlay" hidden>
+            <div class="pause-card glass-panel">
+              <h3>Match Paused</h3>
+              <p>Take a breather or resume right on the beat.</p>
+              <div class="pause-actions">
+                <button type="button" class="btn btn-primary" id="resume-game-btn">Resume</button>
+                <button type="button" class="btn btn-secondary" id="restart-game-btn">Restart</button>
+                <button type="button" class="btn btn-ghost" id="exit-game-btn">Exit to Setup</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
