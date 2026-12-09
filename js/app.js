@@ -90,6 +90,9 @@
   function openModal(modalId) {
     const modal = document.getElementById(modalId);
     if (!modal) return;
+    if (RD.game && typeof RD.game.getState === 'function' && RD.game.getState().status === 'playing') {
+      RD.game.togglePause();
+    }
     modal.hidden = false;
     closeMobileMenu();
   }

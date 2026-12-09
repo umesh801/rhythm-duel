@@ -122,8 +122,13 @@
     return null;
   }
 
+  function isInstructionsOpen() {
+    const modal = document.getElementById('instructions-modal');
+    return Boolean(modal && !modal.hidden);
+  }
+
   function handleKeyDown(event) {
-    if (!isGameViewActive()) return;
+    if (!isGameViewActive() || isInstructionsOpen()) return;
 
     if (PREVENT_SCROLL_KEYS.has(event.code)) {
       event.preventDefault();
@@ -357,6 +362,9 @@
   function clearAllNoteElements() {
     document.querySelectorAll('.note-track').forEach((track) => {
       track.innerHTML = '';
+    });
+    document.querySelectorAll('.judgment-layer').forEach((layer) => {
+      layer.innerHTML = '';
     });
     gameState.notes = [];
   }
