@@ -76,6 +76,7 @@
     elapsedTime: 0,
     lastFrameTime: 0,
     rafId: null,
+    countdownTimers: [],
     notes: [],
     noteIdCounter: 0
   };
@@ -497,9 +498,55 @@
     gameState.notes = notes;
   }
 
+  function clearCountdownTimers() {
+    gameState.countdownTimers.forEach((timerId) => window.clearTimeout(timerId));
+    gameState.countdownTimers = [];
+  }
+
+  function runCountdown(onComplete) {
+    clearCountdownTimers();
+    const overlay = document.getElementById('countdown-overlay');
+    const textEl = document.getElementById('countdown-text');
+    const finalWord = gameState.mode === 'duel' ? 'DUEL!' : 'PLAY!';
+    const steps = ['3', '2', '1', finalWord];
+
+    if (!overlay || !textEl) {
+      onComplete();
+      return;
+    }
+
+    gameState.status = 'countdown';
+    overlay.hidden = false;
+
+    steps.forEach((label, index) => {
+      const id = window.setTimeout(() => {
+        if (gameState.status !== 'countdown') return;
+        textEl.textContent = label;
+        textEl.classList.remove('is-tick');
+        void textEl.offsetWidth;
+        textEl.classList.add('is-tick');
+
+        if (RD.audio && typeof RD.audio.playCountdownTick === 'function') {
+          RD.audio.playCountdownTick(index === steps.length - 1);
+        }
+
+        if (index === steps.length - 1) {
+          const finishId = window.setTimeout(() => {
+            if (gameState.status !== 'countdown') return;
+            overlay.hidden = true;
+            onComplete();
+          }, 520);
+          gameState.countdownTimers.push(finishId);
+        }
+      }, index * 720);
+      gameState.countdownTimers.push(id);
+    });
+  }
+
   function startMatch(config) {
     init();
     stopLoop();
+    clearCountdownTimers();
     clearPressedStates();
     clearAllNoteElements();
     configureArenaView(config || {});
@@ -511,8 +558,11 @@
     gameState.elapsedTime = 0;
     gameState.noteIdCounter = 0;
     generateBeatChart();
-    gameState.status = 'playing';
-    startLoop();
+
+    runCountdown(() => {
+      gameState.status = 'playing';
+      startLoop();
+    });
   }
 
   function togglePause() {
@@ -531,6 +581,7 @@
 
   function stopMatch() {
     gameState.status = 'idle';
+    clearCountdownTimers();
     stopLoop();
     clearPressedStates();
     clearAllNoteElements();
