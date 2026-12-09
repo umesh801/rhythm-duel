@@ -221,17 +221,39 @@
     layer.appendChild(popup);
   }
 
+  function syncPlayerHud(player) {
+    if (!RD.scoring || typeof RD.scoring.getStats !== 'function') return;
+    const stats = RD.scoring.getStats(player);
+
+    const scoreEl = document.getElementById(player === 1 ? 'hud-p1-score' : 'hud-p2-score');
+    const countsEl = document.getElementById(player === 1 ? 'board-p1-counts' : 'board-p2-counts');
+
+    if (scoreEl) scoreEl.textContent = stats.score.toLocaleString();
+    if (countsEl) {
+      countsEl.textContent = `P: ${stats.perfect} • G: ${stats.good} • M: ${stats.miss}`;
+    }
+  }
+
   function handleNoteJudgment(player, lane, deltaSec) {
     const cfg = DIFFICULTY_CONFIG[gameState.difficulty] || DIFFICULTY_CONFIG.medium;
     const judgment = RD.scoring && typeof RD.scoring.evaluateTiming === 'function'
       ? RD.scoring.evaluateTiming(deltaSec, cfg)
       : 'good';
 
+    if (RD.scoring && typeof RD.scoring.recordJudgment === 'function') {
+      RD.scoring.recordJudgment(player, judgment);
+      syncPlayerHud(player);
+    }
+
     triggerHitBurst(player, lane, judgment);
     showJudgmentPopup(player, judgment);
   }
 
   function handleNoteMissed(player, _lane) {
+    if (RD.scoring && typeof RD.scoring.recordJudgment === 'function') {
+      RD.scoring.recordJudgment(player, 'miss');
+      syncPlayerHud(player);
+    }
     showJudgmentPopup(player, 'miss');
   }
 
@@ -444,6 +466,11 @@
     clearPressedStates();
     clearAllNoteElements();
     configureArenaView(config || {});
+    if (RD.scoring && typeof RD.scoring.resetAll === 'function') {
+      RD.scoring.resetAll();
+    }
+    syncPlayerHud(1);
+    syncPlayerHud(2);
     gameState.elapsedTime = 0;
     gameState.noteIdCounter = 0;
     generateBeatChart();

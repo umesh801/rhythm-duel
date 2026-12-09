@@ -5,13 +5,64 @@
 (function (RD) {
   'use strict';
 
+  const POINTS = {
+    perfect: 100,
+    good: 50,
+    miss: 0
+  };
+
+  const playerStats = {
+    1: createEmptyStats(),
+    2: createEmptyStats()
+  };
+
+  function createEmptyStats() {
+    return {
+      score: 0,
+      perfect: 0,
+      good: 0,
+      miss: 0,
+      totalJudged: 0
+    };
+  }
+
+  function resetAll() {
+    playerStats[1] = createEmptyStats();
+    playerStats[2] = createEmptyStats();
+  }
+
   function evaluateTiming(deltaSec, windows) {
     if (deltaSec <= windows.perfectWindow) return 'perfect';
     if (deltaSec <= windows.goodWindow) return 'good';
     return 'miss';
   }
 
+  function recordJudgment(player, judgment) {
+    const stats = playerStats[player] || createEmptyStats();
+    const key = POINTS[judgment] !== undefined ? judgment : 'miss';
+
+    stats[key] += 1;
+    stats.totalJudged += 1;
+    stats.score += POINTS[key];
+    playerStats[player] = stats;
+
+    return {
+      judgment: key,
+      pointsAwarded: POINTS[key],
+      stats: { ...stats }
+    };
+  }
+
+  function getStats(player) {
+    const stats = playerStats[player] || createEmptyStats();
+    return { ...stats };
+  }
+
   RD.scoring = {
-    evaluateTiming
+    POINTS,
+    resetAll,
+    evaluateTiming,
+    recordJudgment,
+    getStats
   };
 })(window.RhythmDuel);
