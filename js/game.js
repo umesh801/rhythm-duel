@@ -30,21 +30,30 @@
       fallTime: 1.85,
       stepBeats: 1.0,
       chordChance: 0,
-      doubleStepChance: 0.15
+      doubleStepChance: 0.15,
+      perfectWindow: 0.085,
+      goodWindow: 0.165,
+      missWindow: 0.23
     },
     medium: {
       bpm: 124,
       fallTime: 1.45,
       stepBeats: 0.5,
       chordChance: 0.14,
-      doubleStepChance: 0.35
+      doubleStepChance: 0.35,
+      perfectWindow: 0.068,
+      goodWindow: 0.14,
+      missWindow: 0.2
     },
     hard: {
       bpm: 144,
       fallTime: 1.15,
       stepBeats: 0.5,
       chordChance: 0.26,
-      doubleStepChance: 0.65
+      doubleStepChance: 0.65,
+      perfectWindow: 0.052,
+      goodWindow: 0.115,
+      missWindow: 0.175
     }
   };
 
@@ -152,8 +161,51 @@
     setReceptorPressed(binding.player, binding.lane, false);
   }
 
-  function onLanePress(_player, _lane) {
-    // Hit detection will attach here in upcoming milestone.
+  function removeNoteElement(note) {
+    if (note.el && note.el.parentNode) {
+      note.el.parentNode.removeChild(note.el);
+      note.el = null;
+    }
+  }
+
+  function findHitCandidate(player, lane, maxWindow) {
+    let bestNote = null;
+    let bestDelta = Infinity;
+
+    for (let i = 0; i < gameState.notes.length; i += 1) {
+      const note = gameState.notes[i];
+      if (note.judged || note.player !== player || note.lane !== lane) continue;
+
+      const delta = Math.abs(gameState.elapsedTime - note.hitTime);
+      if (delta <= maxWindow && delta < bestDelta) {
+        bestDelta = delta;
+        bestNote = note;
+      }
+
+      if (note.hitTime - gameState.elapsedTime > maxWindow) {
+        break;
+      }
+    }
+
+    return bestNote ? { note: bestNote, deltaSec: bestDelta } : null;
+  }
+
+  function handleNoteJudgment(_player, _lane, _deltaSec) {
+    // Judgment evaluation and visual bursts attach in Milestone 16.
+  }
+
+  function handleNoteMissed(_player, _lane) {
+    // Miss penalty and feedback attach in Milestone 16.
+  }
+
+  function onLanePress(player, lane) {
+    const cfg = DIFFICULTY_CONFIG[gameState.difficulty] || DIFFICULTY_CONFIG.medium;
+    const match = findHitCandidate(player, lane, cfg.missWindow);
+    if (!match) return;
+
+    match.note.judged = true;
+    removeNoteElement(match.note);
+    handleNoteJudgment(player, lane, match.deltaSec);
   }
 
   function configureArenaView(config) {
@@ -248,11 +300,10 @@
         note.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
       }
 
-      if (y > geo.height + 36) {
-        if (note.el && note.el.parentNode) {
-          note.el.parentNode.removeChild(note.el);
-        }
+      if (gameState.elapsedTime - note.hitTime > cfg.missWindow) {
         note.judged = true;
+        removeNoteElement(note);
+        handleNoteMissed(note.player, note.lane);
       }
     }
 
