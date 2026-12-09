@@ -65,9 +65,29 @@
     };
   }
 
+  function calculateAccuracy(stats) {
+    if (!stats || stats.totalJudged === 0) return 100;
+    const weighted = (stats.perfect * 100) + (stats.good * 50);
+    const maxPossible = stats.totalJudged * 100;
+    return Number(((weighted / maxPossible) * 100).toFixed(1));
+  }
+
+  function getRank(accuracy) {
+    if (accuracy >= 95) return 'S';
+    if (accuracy >= 85) return 'A';
+    if (accuracy >= 70) return 'B';
+    if (accuracy >= 55) return 'C';
+    return 'D';
+  }
+
   function getStats(player) {
     const stats = playerStats[player] || createEmptyStats();
-    return { ...stats };
+    const accuracy = calculateAccuracy(stats);
+    return {
+      ...stats,
+      accuracy,
+      rank: getRank(accuracy)
+    };
   }
 
   RD.scoring = {
@@ -75,6 +95,8 @@
     resetAll,
     evaluateTiming,
     recordJudgment,
+    calculateAccuracy,
+    getRank,
     getStats
   };
 })(window.RhythmDuel);

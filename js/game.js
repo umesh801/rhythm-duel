@@ -229,6 +229,7 @@
 
     const scoreEl = document.getElementById(player === 1 ? 'hud-p1-score' : 'hud-p2-score');
     const comboEl = document.getElementById(player === 1 ? 'hud-p1-combo' : 'hud-p2-combo');
+    const accEl = document.getElementById(player === 1 ? 'hud-p1-accuracy' : 'hud-p2-accuracy');
     const countsEl = document.getElementById(player === 1 ? 'board-p1-counts' : 'board-p2-counts');
 
     if (scoreEl) scoreEl.textContent = stats.score.toLocaleString();
@@ -236,6 +237,9 @@
       comboEl.textContent = `${stats.combo}x`;
       comboEl.classList.toggle('is-hot-combo', stats.combo >= 10 && stats.combo < 25);
       comboEl.classList.toggle('is-blazing-combo', stats.combo >= 25);
+    }
+    if (accEl) {
+      accEl.textContent = `${stats.accuracy.toFixed(1)}%`;
     }
     if (countsEl) {
       countsEl.textContent = `P: ${stats.perfect} • G: ${stats.good} • M: ${stats.miss}`;
