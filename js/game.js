@@ -77,6 +77,7 @@
     lastFrameTime: 0,
     rafId: null,
     countdownTimers: [],
+    lastConfig: null,
     notes: [],
     noteIdCounter: 0
   };
@@ -407,6 +408,63 @@
     void dt;
   }
 
+  function formatClock(totalSeconds) {
+    const clamped = Math.max(0, Math.ceil(totalSeconds));
+    const mins = Math.floor(clamped / 60);
+    const secs = clamped % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function updateMatchClock() {
+    const remaining = Math.max(0, gameState.duration - gameState.elapsedTime);
+    const progressPct = Math.min(100, Math.max(0, (gameState.elapsedTime / gameState.duration) * 100));
+
+    const timerEl = document.getElementById('hud-timer');
+    const progressEl = document.getElementById('hud-progress-fill');
+
+    if (timerEl) {
+      timerEl.textContent = formatClock(remaining);
+      timerEl.classList.toggle('is-ending', remaining > 0 && remaining <= 10);
+    }
+
+    if (progressEl) {
+      progressEl.style.width = `${progressPct.toFixed(2)}%`;
+    }
+  }
+
+  function finishMatch() {
+    if (gameState.status === 'finished') return;
+    gameState.status = 'finished';
+    stopLoop();
+    clearCountdownTimers();
+    clearPressedStates();
+    clearAllNoteElements();
+
+    const timerEl = document.getElementById('hud-timer');
+    const progressEl = document.getElementById('hud-progress-fill');
+    if (timerEl) {
+      timerEl.textContent = '00:00';
+      timerEl.classList.remove('is-ending');
+    }
+    if (progressEl) {
+      progressEl.style.width = '100%';
+    }
+
+    const summary = {
+      mode: gameState.mode,
+      difficulty: gameState.difficulty,
+      duration: gameState.duration,
+      player1Name: gameState.player1Name,
+      player2Name: gameState.player2Name,
+      p1Stats: RD.scoring ? RD.scoring.getStats(1) : null,
+      p2Stats: gameState.mode === 'duel' && RD.scoring ? RD.scoring.getStats(2) : null
+    };
+
+    if (RD.app && typeof RD.app.showResults === 'function') {
+      RD.app.showResults(summary);
+    }
+  }
+
   function animationLoop(timestamp) {
     if (gameState.status !== 'playing') {
       gameState.rafId = null;
@@ -421,7 +479,13 @@
     gameState.lastFrameTime = timestamp;
     gameState.elapsedTime += dt;
 
+    updateMatchClock();
     updateNotes(dt);
+
+    if (gameState.elapsedTime >= gameState.duration) {
+      finishMatch();
+      return;
+    }
 
     gameState.rafId = window.requestAnimationFrame(animationLoop);
   }
@@ -549,7 +613,9 @@
     clearCountdownTimers();
     clearPressedStates();
     clearAllNoteElements();
-    configureArenaView(config || {});
+    const resolvedConfig = { ...(config || {}) };
+    gameState.lastConfig = resolvedConfig;
+    configureArenaView(resolvedConfig);
     if (RD.scoring && typeof RD.scoring.resetAll === 'function') {
       RD.scoring.resetAll();
     }
@@ -557,7 +623,11 @@
     syncPlayerHud(2);
     gameState.elapsedTime = 0;
     gameState.noteIdCounter = 0;
+    updateMatchClock();
     generateBeatChart();
+
+    const pauseBtn = document.getElementById('pause-game-btn');
+    if (pauseBtn) pauseBtn.textContent = 'Pause';
 
     runCountdown(() => {
       gameState.status = 'playing';
@@ -566,16 +636,28 @@
   }
 
   function togglePause() {
+    const pauseOverlay = document.getElementById('pause-overlay');
+    const pauseBtn = document.getElementById('pause-game-btn');
+
     if (gameState.status === 'playing') {
       gameState.status = 'paused';
       stopLoop();
-      const pauseOverlay = document.getElementById('pause-overlay');
+      clearPressedStates();
       if (pauseOverlay) pauseOverlay.hidden = false;
+      if (pauseBtn) pauseBtn.textContent = 'Resume';
     } else if (gameState.status === 'paused') {
       gameState.status = 'playing';
+      if (pauseOverlay) pauseOverlay.hidden = true;
+      if (pauseBtn) pauseBtn.textContent = 'Pause';
+      startLoop();
+    }
+  }
+
+  function restartMatch() {
+    if (gameState.lastConfig) {
       const pauseOverlay = document.getElementById('pause-overlay');
       if (pauseOverlay) pauseOverlay.hidden = true;
-      startLoop();
+      startMatch(gameState.lastConfig);
     }
   }
 
@@ -587,8 +669,10 @@
     clearAllNoteElements();
     const pauseOverlay = document.getElementById('pause-overlay');
     const countdownOverlay = document.getElementById('countdown-overlay');
+    const pauseBtn = document.getElementById('pause-game-btn');
     if (pauseOverlay) pauseOverlay.hidden = true;
     if (countdownOverlay) countdownOverlay.hidden = true;
+    if (pauseBtn) pauseBtn.textContent = 'Pause';
   }
 
   function bindControlEvents() {
@@ -601,11 +685,13 @@
 
     const pauseBtn = document.getElementById('pause-game-btn');
     const resumeBtn = document.getElementById('resume-game-btn');
+    const restartBtn = document.getElementById('restart-game-btn');
     const quitBtn = document.getElementById('quit-game-btn');
     const exitBtn = document.getElementById('exit-game-btn');
 
     if (pauseBtn) pauseBtn.addEventListener('click', togglePause);
     if (resumeBtn) resumeBtn.addEventListener('click', togglePause);
+    if (restartBtn) restartBtn.addEventListener('click', restartMatch);
 
     const exitToSetup = () => {
       stopMatch();

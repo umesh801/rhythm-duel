@@ -101,6 +101,11 @@
   color: var(--text-primary);
 }
 
+.hud-timer.is-ending {
+  color: var(--neon-pink);
+  text-shadow: 0 0 14px rgba(255, 46, 147, 0.7);
+}
+
 .hud-progress-track {
   width: 100%;
   height: 7px;
