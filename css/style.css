@@ -892,3 +892,68 @@ h4 {
   text-align: center;
 }
 
+/* Instructions Modal Content */
+.instructions-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.instruction-block {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: rgba(5, 6, 11, 0.62);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  gap: 12px;
+}
+
+.instruction-block h3 {
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.keybind-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.keycap-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.keycap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: linear-gradient(180deg, rgba(28, 36, 68, 0.95), rgba(14, 18, 36, 0.98));
+  border: 1px solid rgba(0, 212, 255, 0.4);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5), 0 0 12px rgba(0, 212, 255, 0.16);
+}
+
+.keycap--sm {
+  min-width: 30px;
+  height: 28px;
+  font-size: 0.78rem;
+}
+
+.instruction-list {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.text-perfect { color: var(--neon-cyan); }
+.text-good { color: var(--neon-gold); }
+.text-miss { color: var(--neon-red); }
+

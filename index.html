@@ -247,7 +247,41 @@
         <button type="button" class="icon-btn" data-close-modal="instructions-modal" aria-label="Close instructions">&times;</button>
       </header>
       <div class="modal-body" id="instructions-modal-body">
-        <p>Hit falling notes in time with the beat using your keyboard lanes.</p>
+        <div class="instructions-grid">
+          <div class="instruction-block">
+            <h3>Controls</h3>
+            <p>Strike each lane key when a falling note reaches the glowing hit line.</p>
+            <div class="keybind-pair">
+              <div>
+                <span class="badge">Player 1</span>
+                <div class="keycap-row">
+                  <kbd class="keycap">A</kbd>
+                  <kbd class="keycap">S</kbd>
+                  <kbd class="keycap">D</kbd>
+                  <kbd class="keycap">F</kbd>
+                </div>
+              </div>
+              <div>
+                <span class="badge badge--pink">Player 2 (Duel)</span>
+                <div class="keycap-row">
+                  <kbd class="keycap">J</kbd>
+                  <kbd class="keycap">K</kbd>
+                  <kbd class="keycap">L</kbd>
+                  <kbd class="keycap">;</kbd>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="instruction-block">
+            <h3>Timing &amp; Scoring</h3>
+            <ul class="instruction-list">
+              <li><strong class="text-perfect">Perfect:</strong> +100 points &amp; extends combo</li>
+              <li><strong class="text-good">Good:</strong> +50 points &amp; extends combo</li>
+              <li><strong class="text-miss">Miss:</strong> 0 points &amp; resets combo</li>
+              <li><strong>Pause / Resume:</strong> Press <kbd class="keycap keycap--sm">P</kbd> or <kbd class="keycap keycap--sm">Esc</kbd></li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   </div>
