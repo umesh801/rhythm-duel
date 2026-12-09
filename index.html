@@ -205,10 +205,44 @@
 
     <!-- View 2: Player & Match Setup -->
     <section id="setup-view" class="app-view" aria-labelledby="setup-title" hidden>
-      <div class="container">
-        <h2 id="setup-title">Match Setup</h2>
-        <p>Configure game mode, player names, difficulty, and match duration.</p>
-        <div id="setup-container"></div>
+      <div class="container setup-stack">
+        <div class="section-header">
+          <span class="badge">MATCH LOBBY</span>
+          <h2 id="setup-title" class="section-heading">Configure Your Duel</h2>
+          <p class="section-subtitle">Select a battle mode, customize player tags, dial in your difficulty, and drop into the arena.</p>
+        </div>
+
+        <form id="setup-form" class="setup-panel glass-panel" novalidate>
+          <!-- Step 1: Game Mode Selection -->
+          <div class="setup-block">
+            <div class="setup-block-header">
+              <h3>1. Select Game Mode</h3>
+              <span class="badge badge--purple" id="selected-mode-badge">SOLO PRACTICE</span>
+            </div>
+            <div class="mode-grid" role="radiogroup" aria-label="Game Mode">
+              <button type="button" class="choice-card is-selected" data-mode="solo" aria-pressed="true">
+                <div class="choice-card-top">
+                  <span class="choice-title">Solo Practice</span>
+                  <span class="badge">1 PLAYER</span>
+                </div>
+                <p class="choice-desc">Sharpen your timing and chase high-accuracy streaks across four glowing lanes.</p>
+                <div class="choice-meta">Controls: <code>A</code> <code>S</code> <code>D</code> <code>F</code></div>
+              </button>
+
+              <button type="button" class="choice-card" data-mode="duel" aria-pressed="false">
+                <div class="choice-card-top">
+                  <span class="choice-title">Two-Player Duel</span>
+                  <span class="badge badge--pink">1V1 LOCAL</span>
+                </div>
+                <p class="choice-desc">Battle head-to-head on a shared keyboard with mirrored tracks and live lead tracking.</p>
+                <div class="choice-meta">P1: <code>A S D F</code> &bull; P2: <code>J K L ;</code></div>
+              </button>
+            </div>
+          </div>
+
+          <div id="setup-player-slot"></div>
+          <div id="setup-difficulty-slot"></div>
+        </form>
       </div>
     </section>
 

@@ -957,3 +957,97 @@ h4 {
 .text-good { color: var(--neon-gold); }
 .text-miss { color: var(--neon-red); }
 
+/* ==========================================================================
+   Match Setup & Mode Selection
+   ========================================================================== */
+
+.setup-stack {
+  display: grid;
+  gap: 28px;
+}
+
+.setup-panel {
+  padding: 28px;
+  display: grid;
+  gap: 28px;
+}
+
+.setup-block {
+  display: grid;
+  gap: 14px;
+}
+
+.setup-block-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.setup-block-header h3 {
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.choice-card {
+  text-align: left;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: rgba(8, 11, 22, 0.78);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  gap: 10px;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.choice-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 212, 255, 0.45);
+  background: rgba(14, 19, 36, 0.9);
+}
+
+.choice-card.is-selected {
+  border-color: var(--neon-blue);
+  background: linear-gradient(145deg, rgba(168, 85, 247, 0.16), rgba(0, 212, 255, 0.14));
+  box-shadow: 0 0 24px rgba(0, 212, 255, 0.22), inset 0 0 0 1px rgba(0, 212, 255, 0.25);
+}
+
+.choice-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.choice-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.choice-desc {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.choice-meta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.choice-meta code {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+

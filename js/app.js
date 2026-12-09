@@ -15,7 +15,14 @@
 
   const state = {
     currentView: 'landing',
-    isMenuOpen: false
+    isMenuOpen: false,
+    setup: {
+      mode: 'solo',
+      player1Name: 'Player 1',
+      player2Name: 'Player 2',
+      difficulty: 'medium',
+      duration: 60
+    }
   };
 
   function getElements() {
@@ -129,8 +136,32 @@
     });
   }
 
+  function selectMode(mode) {
+    if (mode !== 'solo' && mode !== 'duel') return;
+    state.setup.mode = mode;
+
+    document.querySelectorAll('.choice-card[data-mode]').forEach((card) => {
+      const isSelected = card.dataset.mode === mode;
+      card.classList.toggle('is-selected', isSelected);
+      card.setAttribute('aria-pressed', String(isSelected));
+    });
+
+    const badge = document.getElementById('selected-mode-badge');
+    if (badge) {
+      badge.textContent = mode === 'duel' ? 'TWO-PLAYER DUEL' : 'SOLO PRACTICE';
+    }
+  }
+
+  function bindSetupEvents() {
+    document.querySelectorAll('.choice-card[data-mode]').forEach((card) => {
+      card.addEventListener('click', () => selectMode(card.dataset.mode));
+    });
+  }
+
   function init() {
     bindNavigationEvents();
+    bindSetupEvents();
+    selectMode(state.setup.mode);
     navigateTo('landing');
   }
 
@@ -139,6 +170,8 @@
     navigateTo,
     openModal,
     closeModal,
+    selectMode,
+    getSetupConfig: () => ({ ...state.setup }),
     getState: () => ({ ...state })
   };
 
