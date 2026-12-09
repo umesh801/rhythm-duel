@@ -240,7 +240,40 @@
             </div>
           </div>
 
-          <div id="setup-player-slot"></div>
+          <!-- Step 2: Player Names -->
+          <div class="setup-block">
+            <div class="setup-block-header">
+              <h3>2. Player Roster</h3>
+              <span class="matchup-preview" id="matchup-preview">Player 1 &bull; Solo Run</span>
+            </div>
+            <div class="player-inputs-grid">
+              <div class="input-group">
+                <label class="form-label" for="player1-name">Player 1 Tag <span class="badge">A S D F</span></label>
+                <input
+                  type="text"
+                  id="player1-name"
+                  class="form-input"
+                  maxlength="16"
+                  placeholder="Enter Player 1 name"
+                  value="Player 1"
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="input-group" id="player2-input-group" hidden>
+                <label class="form-label" for="player2-name">Player 2 Tag <span class="badge badge--pink">J K L ;</span></label>
+                <input
+                  type="text"
+                  id="player2-name"
+                  class="form-input"
+                  maxlength="16"
+                  placeholder="Enter Player 2 name"
+                  value="Player 2"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+          </div>
           <div id="setup-difficulty-slot"></div>
         </form>
       </div>

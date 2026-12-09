@@ -136,6 +136,21 @@
     });
   }
 
+  function sanitizePlayerName(rawName, fallback) {
+    const cleaned = String(rawName || '').trim().slice(0, 16);
+    return cleaned || fallback;
+  }
+
+  function updateMatchupPreview() {
+    const p1 = state.setup.player1Name;
+    const p2 = state.setup.player2Name;
+    const preview = document.getElementById('matchup-preview');
+    if (!preview) return;
+    preview.textContent = state.setup.mode === 'duel'
+      ? `${p1} VS ${p2}`
+      : `${p1} • Solo Practice`;
+  }
+
   function selectMode(mode) {
     if (mode !== 'solo' && mode !== 'duel') return;
     state.setup.mode = mode;
@@ -150,12 +165,36 @@
     if (badge) {
       badge.textContent = mode === 'duel' ? 'TWO-PLAYER DUEL' : 'SOLO PRACTICE';
     }
+
+    const p2Group = document.getElementById('player2-input-group');
+    if (p2Group) {
+      p2Group.hidden = mode !== 'duel';
+    }
+
+    updateMatchupPreview();
   }
 
   function bindSetupEvents() {
     document.querySelectorAll('.choice-card[data-mode]').forEach((card) => {
       card.addEventListener('click', () => selectMode(card.dataset.mode));
     });
+
+    const p1Input = document.getElementById('player1-name');
+    const p2Input = document.getElementById('player2-name');
+
+    if (p1Input) {
+      p1Input.addEventListener('input', () => {
+        state.setup.player1Name = sanitizePlayerName(p1Input.value, 'Player 1');
+        updateMatchupPreview();
+      });
+    }
+
+    if (p2Input) {
+      p2Input.addEventListener('input', () => {
+        state.setup.player2Name = sanitizePlayerName(p2Input.value, 'Player 2');
+        updateMatchupPreview();
+      });
+    }
   }
 
   function init() {
