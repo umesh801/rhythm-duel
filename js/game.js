@@ -551,7 +551,7 @@
     const cfg = DIFFICULTY_CONFIG[gameState.difficulty] || DIFFICULTY_CONFIG.medium;
     const beatSec = 60 / cfg.bpm;
     const stepSec = beatSec * cfg.stepBeats;
-    const leadIn = Math.max(1.6, cfg.fallTime + 0.2);
+    const leadIn = cfg.fallTime;
     const endLimit = Math.max(leadIn + 2, gameState.duration - 0.9);
     const playableSpan = Math.max(1, endLimit - leadIn);
     const rng = createSeededRng(Math.floor(gameState.duration * 97 + cfg.bpm * 13));
@@ -639,16 +639,23 @@
             if (gameState.status !== 'countdown') return;
             overlay.hidden = true;
             onComplete();
-          }, 520);
+          }, 420);
           gameState.countdownTimers.push(finishId);
         }
-      }, index * 720);
+      }, index * 560);
       gameState.countdownTimers.push(id);
     });
   }
 
+  function blurActiveButton() {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+  }
+
   function startMatch(config) {
     init();
+    blurActiveButton();
     stopLoop();
     clearCountdownTimers();
     clearPressedStates();
@@ -698,6 +705,7 @@
       if (pauseBtn) pauseBtn.textContent = 'Resume';
     } else if (gameState.status === 'paused') {
       gameState.status = 'playing';
+      blurActiveButton();
       if (pauseOverlay) pauseOverlay.hidden = true;
       if (pauseBtn) pauseBtn.textContent = 'Pause';
       if (RD.audio && typeof RD.audio.resumeMusic === 'function') {
@@ -793,5 +801,9 @@
     getState: () => ({ ...gameState })
   };
 
-  document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })(window.RhythmDuel);

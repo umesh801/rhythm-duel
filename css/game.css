@@ -136,12 +136,12 @@
 }
 
 .game-arena.is-solo {
-  grid-template-columns: minmax(300px, 460px);
+  grid-template-columns: minmax(0, 460px);
   justify-content: center;
 }
 
 .game-arena.is-duel {
-  grid-template-columns: repeat(2, minmax(290px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   justify-items: stretch;
 }
 
@@ -198,7 +198,7 @@
 
 .highway {
   position: relative;
-  height: 460px;
+  height: clamp(280px, 54vh, 460px);
   border-radius: var(--radius-md);
   background:
     linear-gradient(180deg, rgba(5, 6, 11, 0.96) 0%, rgba(12, 16, 34, 0.94) 85%, rgba(25, 32, 64, 0.98) 100%);

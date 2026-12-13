@@ -88,8 +88,8 @@ body.theme-dark {
   -webkit-font-smoothing: antialiased;
 }
 
-body.is-playing {
-  overflow: hidden;
+body.is-playing .app-main {
+  padding-block: 14px 28px;
 }
 
 img,
@@ -641,7 +641,7 @@ h4 {
 }
 
 .hero-title {
-  font-size: clamp(2.35rem, 5vw, 3.85rem);
+  font-size: clamp(1.85rem, 5vw, 3.85rem);
   font-weight: 900;
   letter-spacing: 0.04em;
   line-height: 1.06;
@@ -1177,7 +1177,7 @@ h4 {
 
 .results-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 20px;
 }
 
