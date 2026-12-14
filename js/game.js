@@ -2,6 +2,7 @@
  * RHYTHM DUEL — Core Gameplay Loop & Note Engine
  * Handles note generation, falling lane animation, keyboard input, and duel state.
  */
+window.RhythmDuel = window.RhythmDuel || {};
 (function (RD) {
   'use strict';
 
@@ -382,7 +383,7 @@
   function getHighwayGeometry(player) {
     const highway = document.getElementById(player === 1 ? 'p1-highway' : 'p2-highway');
     const height = highway ? highway.clientHeight : 460;
-    const hitLineY = Math.max(240, height - 44);
+    const hitLineY = Math.max(120, height - 44);
     const noteHeight = 22;
     return { height, hitLineY, noteHeight };
   }
@@ -806,4 +807,4 @@
   } else {
     init();
   }
-})(window.RhythmDuel);
+})(window.RhythmDuel = window.RhythmDuel || {});

@@ -121,6 +121,23 @@
   .volume-control {
     display: none;
   }
+
+  .game-hud {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .hud-player {
+    gap: 6px;
+  }
+
+  .hud-stats {
+    gap: 12px;
+  }
+
+  .hud-value {
+    font-size: 1rem;
+  }
 }
 
 @media (max-width: 520px) {

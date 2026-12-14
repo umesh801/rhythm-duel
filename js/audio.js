@@ -2,6 +2,7 @@
  * RHYTHM DUEL — Audio Engine Module
  * Handles Web Audio API synthwave background music, optional external audio fallback, and SFX.
  */
+window.RhythmDuel = window.RhythmDuel || {};
 (function (RD) {
   'use strict';
 
@@ -363,4 +364,4 @@
     toggleMute,
     getSettings
   };
-})(window.RhythmDuel);
+})(window.RhythmDuel = window.RhythmDuel || {});
